@@ -3,7 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Power Up — аренда повербанков</title>
+<title>Power Up — аренда повербанков в Казахстане | Зарядка телефона рядом</title>
+<meta name="description" content="Аренда повербанка Power Up от 590 ₸ за 3 часа. Станции зарядки телефонов в кафе, ресторанах, ТЦ и аэропортах: 2 500+ заведений, 25 городов. Без приложения, оплата Kaspi QR, Halyk QR, Apple Pay, Google Pay. Кабели Lightning и USB-C встроены.">
+<meta name="keywords" content="аренда повербанка, повербанк напрокат, прокат power bank, пауэрбанк в аренду, зарядка телефона, где зарядить телефон, станция зарядки телефонов, станция повербанков, зарядить iPhone, зарядить Android, power bank sharing, шеринг повербанков, Kaspi QR, Казахстан, пауэрбанк жалға алу, Power Up">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#070707">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Power Up">
+<meta property="og:locale" content="ru_KZ">
+<meta property="og:title" content="Power Up — аренда повербанков. Заряд там, где вы сейчас">
+<meta property="og:description" content="Повербанк от 590 ₸ за 3 часа в 2 500+ заведениях. Сканируйте QR, оплатите и заберите: приложение не нужно.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Power Up — аренда повербанков">
+<meta name="twitter:description" content="Повербанк от 590 ₸ за 3 часа. Без приложения, кабели встроены.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","name":"Power Up","url":"https://power-up.kz/","email":"info@power-up.kz","description":"Сервис аренды повербанков: станции зарядки телефонов в кафе, ресторанах, торговых центрах и аэропортах.","areaServed":{"@type":"Country","name":"Казахстан"},"sameAs":["https://www.instagram.com/powerup.kz.official/","https://t.me/powerupservice_bot"]},
+{"@type":"Service","name":"Аренда повербанка Power Up","serviceType":"Аренда повербанков","provider":{"@type":"Organization","name":"Power Up"},"areaServed":{"@type":"Country","name":"Казахстан"},"offers":{"@type":"Offer","price":"590","priceCurrency":"KZT","description":"От 590 ₸ за 3 часа, точная цена видна до оплаты"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Сколько стоит аренда повербанка?","acceptedAnswer":{"@type":"Answer","text":"От 590 ₸ за 3 часа. Точная цена зависит от станции и видна до оплаты."}},
+{"@type":"Question","name":"Нужно ли приложение, чтобы взять повербанк?","acceptedAnswer":{"@type":"Answer","text":"Нет. Сканируете QR-код камерой телефона и платите через Kaspi QR, Halyk QR, Apple Pay, Google Pay или Telegram-бот."}},
+{"@type":"Question","name":"Где найти станцию с повербанками?","acceptedAnswer":{"@type":"Answer","text":"В кафе, ресторанах, торговых центрах, аэропортах, караоке и ЦОНах: более 2 500 заведений в 25 городах."}},
+{"@type":"Question","name":"Какие телефоны можно зарядить?","acceptedAnswer":{"@type":"Answer","text":"iPhone и Android. В корпус встроены кабель Lightning и два кабеля USB-C, быстрая зарядка до 20 Вт, ёмкость 8000 мА·ч."}},
+{"@type":"Question","name":"Куда вернуть повербанк?","acceptedAnswer":{"@type":"Answer","text":"В свободный слот любой станции Power Up, не обязательно в ту, где вы его взяли."}},
+{"@type":"Question","name":"Как поставить станцию в своём заведении?","acceptedAnswer":{"@type":"Answer","text":"Оставьте заявку на power-up.kz или в Telegram-боте @powerupservice_bot. Экран станции показывает ролики и акции вашего заведения."}}
+]}]}
+</script>
 <meta name="claude:search" content="Лендинг сервиса аренды повербанков Power Up с 3D-сценой на Three.js. При прокрутке повербанк вылетает из станции с экраном, поворачивается и показывает ёмкость, встроенные кабели и быструю зарядку, затем возвращается в слот. Чёрный фон, неоново-жёлтые акценты и свечение, скролл-сторителлинг в духе продуктовых промо-сайтов.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -17,7 +44,7 @@ a{color:inherit;text-decoration:none}
 .sec{position:relative;z-index:2;min-height:100vh;min-height:100svh;scroll-snap-align:start;display:grid;padding:96px clamp(20px,6vw,88px) 56px;opacity:var(--w,1);pointer-events:none}
 .sec>*{pointer-events:auto}
 .bgt{position:fixed;inset:0;z-index:0;display:grid;place-items:center;pointer-events:none;opacity:0}
-#gl{position:fixed;inset:0;z-index:1;width:100%;height:100%;display:block;pointer-events:none}
+#gl{position:fixed;left:0;top:0;z-index:1;width:100%;height:100vh;height:100lvh;display:block;pointer-events:none}
 .y{color:var(--y)}.neon{color:var(--y);text-shadow:var(--glow)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -40,7 +67,7 @@ a{color:inherit;text-decoration:none}
 #bg0 .d svg{height:.8em;width:auto;flex:none;filter:drop-shadow(0 0 .12em rgba(255,230,0,.6))}
 </style>
 <div class="amb"></div>
-<div class="bgt" id="bg0"><div class="d">Power<svg viewBox="0 0 14 20" aria-hidden="true"><path fill="#FFE600" d="M9 0 0 11h5l-2 9 11-12H8z"/></svg><b>Up</b></div><span class="chip">от 590 ₸ за 3 часа</span></div>
+<div class="bgt" id="bg0"><h1 class="d" aria-label="Power Up">Power<svg viewBox="0 0 14 20" aria-hidden="true"><path fill="#FFE600" d="M9 0 0 11h5l-2 9 11-12H8z"/></svg><b>Up</b></h1><span class="chip">от 590 ₸ за 3 часа</span></div>
 <div class="bgt" id="bg1"><div class="d">8000</div></div>
 <div class="bgt" id="bg2"><div class="d">3 в 1</div></div>
 <div class="bgt" id="bg3"><div class="d">20 Вт</div></div>
@@ -65,7 +92,7 @@ a{color:inherit;text-decoration:none}
 .pin::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--y);animation:ping 1.8s infinite}
 #pinL i{position:absolute;left:50%;bottom:100%;width:1px;height:clamp(40px,11vh,110px);background:linear-gradient(transparent,var(--y))}
 @keyframes ping{to{transform:scale(2.2);opacity:0}}
-@media(max-width:720px){.dots{right:8px}.top .btn{padding:9px 12px;font-size:9px}}
+@media(max-width:720px){.dots{display:none}.cab li{backdrop-filter:none!important;background:rgba(12,12,12,.92)!important}}
 </style>
 <nav class="dots" id="dots" aria-label="Сцены"></nav>
 <div id="pins">
@@ -92,7 +119,6 @@ a{color:inherit;text-decoration:none}
 </style>
 <section class="sec" id="s0">
   <div>
-    <h1 style="position:absolute;opacity:0;pointer-events:none">Power Up</h1>
   </div>
 </section>
 
@@ -187,7 +213,34 @@ h2{font-size:clamp(30px,4.6vw,68px);margin-bottom:18px}
   </div>
 </section>
 
-<!-- 5. финал -->
+<!-- 5. вопросы и ответы -->
+<style>
+.faq{margin-top:18px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:13px 28px 13px 0;position:relative;font-family:Unbounded;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:2px;top:9px;color:var(--y);font-size:20px;font-weight:400;text-shadow:var(--glow)}
+.faq details[open] summary::after{content:"–"}
+.faq p{padding:0 0 14px;color:#c9c9c2;font-size:14px}
+#s5f .box{max-width:min(520px,46vw)}
+@media(max-width:720px){#s5f .box{max-width:100%}.faq summary{font-size:11.5px;padding:11px 26px 11px 0}}
+</style>
+<section class="sec side" id="s5f">
+  <div class="box">
+    <p class="kick">Вопросы и ответы</p>
+    <h2>Аренда <span class="neon">повербанка</span></h2>
+    <div class="faq">
+      <details><summary>Сколько стоит аренда повербанка?</summary><p>От 590 ₸ за 3 часа. Точная цена зависит от станции и видна до оплаты.</p></details>
+      <details><summary>Нужно ли приложение?</summary><p>Нет. Сканируете QR-код камерой телефона и платите через Kaspi QR, Halyk QR, Apple Pay, Google Pay или Telegram-бот.</p></details>
+      <details><summary>Где найти станцию зарядки?</summary><p>В кафе, ресторанах, торговых центрах, аэропортах, караоке и ЦОНах: более 2 500 заведений в 25 городах.</p></details>
+      <details><summary>Какие телефоны можно зарядить?</summary><p>iPhone и Android. В корпус встроены кабель Lightning и два кабеля USB-C, быстрая зарядка до 20 Вт, ёмкость 8000 мА·ч.</p></details>
+      <details><summary>Куда вернуть повербанк?</summary><p>В свободный слот любой станции Power Up, не обязательно в ту, где вы его взяли.</p></details>
+      <details><summary>Как поставить станцию у себя?</summary><p>Оставьте заявку на power-up.kz или в Telegram-боте @powerupservice_bot. Экран станции показывает ролики и акции вашего заведения.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 6. финал -->
 <style>
 #s5{align-content:end;justify-items:center;text-align:center;padding-bottom:28px}
 #s5 h2{font-size:clamp(30px,5.4vw,80px)}
@@ -242,12 +295,13 @@ if(!window.THREE){domUpdate(targetP());addEventListener('scroll',()=>domUpdate(t
 
 /* ---------- сцена ---------- */
 const cv=document.getElementById('gl');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
+const LOW=matchMedia('(max-width:820px),(pointer:coarse)').matches;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,LOW?1.5:2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,100);cam.position.set(0,0,10);
 scene.add(new THREE.AmbientLight(0xffffff,.1));
-const key=new THREE.DirectionalLight(0xfff3df,1.5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+const key=new THREE.DirectionalLight(0xfff3df,1.5);key.castShadow=true;key.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);
 Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:25});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=6;
 scene.add(key,key.target);const KOFF=new THREE.Vector3(2.6,5,5.5);
 const fill=new THREE.DirectionalLight(0xbfd0ff,.22);fill.position.set(-4,1,6);scene.add(fill);
@@ -266,10 +320,10 @@ function smudge(){const g=tex(256,256),x=g.x;x.fillStyle='#b8b8b8';x.fillRect(0,
     for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const X=px+a*256,Y_=py+b*256,gr=x.createRadialGradient(X,Y_,0,X,Y_,r);gr.addColorStop(0,'rgba('+v+','+v+','+v+',.2)');gr.addColorStop(1,'rgba('+v+','+v+','+v+',0)');x.fillStyle=gr;x.fillRect(0,0,256,256)}}
   g.t.encoding=THREE.LinearEncoding;g.t.wrapS=g.t.wrapT=THREE.RepeatWrapping;g.t.repeat.set(.55,.55);g.t.needsUpdate=true;return g.t}
 const SM=smudge();
-const M=(o,phys)=>{o.dithering=true;return new (phys?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)(o)};
+const M=(o,phys)=>{o.dithering=true;if(LOW&&phys){delete o.clearcoat;delete o.clearcoatRoughness;phys=0}return new (phys?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)(o)};
 function rshape(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
 function pill(w,h){const s=new THREE.Shape(),r=h/2,a=w/2-r;s.moveTo(-a,-r);s.lineTo(a,-r);s.absarc(a,0,r,-Math.PI/2,Math.PI/2,false);s.lineTo(-a,r);s.absarc(-a,0,r,Math.PI/2,Math.PI*1.5,false);return s}
-function rbox(w,h,d,r,b){const g=new THREE.ExtrudeGeometry(rshape(w-2*b,h-2*b,r),{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:8,curveSegments:20});g.center();return g}
+function rbox(w,h,d,r,b){const g=new THREE.ExtrudeGeometry(rshape(w-2*b,h-2*b,r),{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:LOW?4:8,curveSegments:LOW?10:20});g.center();return g}
 function pillGeo(w,h){const g=new THREE.ShapeGeometry(pill(w,h),24),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g}
 function rr(x,X,Y_,w,h,r){x.beginPath();x.moveTo(X+r,Y_);x.arcTo(X+w,Y_,X+w,Y_+h,r);x.arcTo(X+w,Y_+h,X,Y_+h,r);x.arcTo(X,Y_+h,X,Y_,r);x.arcTo(X,Y_,X+w,Y_,r);x.closePath()}
 function bolt(x,cx,cy,s){x.beginPath();[[.3,-1],[-.6,.1],[-.05,.1],[-.3,1],[.6,-.2],[.05,-.2]].forEach((p,i)=>x[i?'lineTo':'moveTo'](cx+p[0]*s,cy+p[1]*s));x.closePath();x.fill()}
@@ -368,6 +422,7 @@ const K=[
  {st:OFF, pb:{p:[-1.75,0,2],r:[.05,Math.PI+.5,-.06],s:1.65,m:{p:[0,-1.75,2],s:.9}}, d:0},
  {st:OFF2, pb:{p:[0,-1.2,2.5],r:[1.2,0,0],s:2,m:{p:[0,-1,2.5],s:1.45}}, d:0},
  {st:{p:[1.95,-.6,0],r:[.1,-.62,0],s:.78,m:{p:[0,-1.75,0],s:.44}}, pb:{p:[.6,.5,3],r:[.7,-.5,.1],s:1.2}, d:1},
+ {st:{p:[2.5,-.8,-.6],r:[.1,-.8,0],s:.64,m:{p:[0,-4.8,0],s:.44}}, pb:{p:[.6,.5,3],r:[.7,-.5,.1],s:1.2}, d:1},
  {st:{p:[0,1.0,-1],r:[.14,.4,0],s:.6,m:{p:[0,1.25,-1],s:.46}}, pb:{p:[0,1,2],r:[.3,.2,0],s:1}, d:1}
 ];
 const V=()=>new THREE.Vector3(), Q=()=>new THREE.Quaternion(), E=new THREE.Euler();
@@ -377,12 +432,12 @@ const A={p:V(),q:Q(),s:1},B={p:V(),q:Q(),s:1},dp=V(),dq=Q(),tv=V(),qx=Q();
 let p=targetP(), tp=p, mx=0,my=0,tmx=0,tmy=0, W_=1,H_=1;
 addEventListener('scroll',()=>tp=targetP(),{passive:true});
 addEventListener('pointermove',e=>{tmx=e.clientX/innerWidth*2-1;tmy=e.clientY/innerHeight*2-1},{passive:true});
-function size(){W_=innerWidth;H_=innerHeight;R.setSize(W_,H_,false);cam.aspect=W_/H_;cam.updateProjectionMatrix();mob=1-clamp((cam.aspect-.75)/.6)}
+let lw=0;function size(){if(LOW&&innerWidth===lw)return;lw=innerWidth;W_=cv.clientWidth||innerWidth;H_=cv.clientHeight||innerHeight;R.setSize(W_,H_,false);cam.aspect=W_/H_;cam.updateProjectionMatrix();mob=1-clamp((cam.aspect-.75)/.6)}
 addEventListener('resize',size);size();
 const pins=[1,2,3].map(i=>document.getElementById('pin'+i)), pinL=document.getElementById('pinL');
 function place(el,a,w){a.getWorldPosition(tv).project(cam);el.style.opacity=w.toFixed(2);el.style.transform='translate('+((tv.x*.5+.5)*W_).toFixed(1)+'px,'+((-tv.y*.5+.5)*H_).toFixed(1)+'px)'}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let fr=0;
+let fr=0,lp=-1;
 function frame(ms){const t=ms/1000;requestAnimationFrame(frame);
   tp=targetP();p=still?tp:p+(tp-p)*.085;if(Math.abs(tp-p)<.0004)p=tp;mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
   const i=Math.min(N-2,Math.floor(p)),f=clamp(p-i),a=K[i],b=K[i+1],dd=b.d-a.d;
@@ -396,11 +451,11 @@ function frame(ms){const t=ms/1000;requestAnimationFrame(frame);
   A.p.y+=Math.sin(t*1.2)*.05*bw;A.q.multiply(qx.setFromEuler(E.set(my*.12*bw,mx*.22*bw+Math.sin(t*.7)*.05*bw,0)));
   pb.position.lerpVectors(dp,A.p,bw);pb.quaternion.copy(dq).slerp(A.q,bw);pb.scale.setScalar(mix(ss,fs,bw));
   ledMA.opacity=clamp(1-u*5);key.target.position.copy(station.position);key.position.copy(station.position).add(KOFF);
-  if(fr++%5===0)drawScreen(t);
+  if(fr++%(LOW?12:5)===0)drawScreen(t);
   pb.updateMatrixWorld(true);
   const w2=clamp(1-Math.abs(p-2)*3.2), w3=clamp(1-Math.abs(p-3)*3.2);
   pins.forEach((el,j)=>place(el,cabA[j],w2));place(pinL,ledA,w3);
-  domUpdate(p);R.render(scene,cam)}
+  if(p!==lp){lp=p;domUpdate(p)}R.render(scene,cam)}
 requestAnimationFrame(frame);
 })();
 </script>
