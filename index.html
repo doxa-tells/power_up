@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Up — аренда повербанков</title>
+<meta name="claude:search" content="Лендинг сервиса аренды повербанков Power Up с 3D-сценой на Three.js. При прокрутке повербанк вылетает из станции с экраном, поворачивается и показывает ёмкость, встроенные кабели и быструю зарядку, затем возвращается в слот. Чёрный фон, неоново-жёлтые акценты и свечение, скролл-сторителлинг в духе продуктовых промо-сайтов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFE600;--bg:#070707;--ink:#f4f4f0;--mute:#8d8d86;--line:#232320;--glow:0 0 18px rgba(255,230,0,.55),0 0 60px rgba(255,230,0,.25)}
+*{box-sizing:border-box;margin:0}
+html{scroll-snap-type:y proximity;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,.d{font-family:Unbounded,Manrope,sans-serif;font-weight:900;text-transform:uppercase;line-height:.95;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+.sec{position:relative;z-index:2;min-height:100vh;min-height:100svh;scroll-snap-align:start;display:grid;padding:96px clamp(20px,6vw,88px) 56px;opacity:var(--w,1);pointer-events:none}
+.sec>*{pointer-events:auto}
+.bgt{position:fixed;inset:0;z-index:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+#gl{position:fixed;inset:0;z-index:1;width:100%;height:100%;display:block;pointer-events:none}
+.y{color:var(--y)}.neon{color:var(--y);text-shadow:var(--glow)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- фон: свечения и крупная типографика за 3D -->
+<style>
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(60vmax 60vmax at 85% 10%,rgba(255,230,0,.07),transparent 60%),
+ radial-gradient(50vmax 50vmax at 5% 95%,rgba(255,230,0,.06),transparent 60%)}
+.amb::before,.amb::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,230,0,.12);box-shadow:inset 0 0 80px rgba(255,230,0,.05)}
+.amb::before{width:70vmax;height:70vmax;right:-28vmax;top:-30vmax}
+.amb::after{width:56vmax;height:56vmax;left:-24vmax;bottom:-30vmax}
+.bgt .d{font-size:clamp(90px,25vw,420px);color:transparent;-webkit-text-stroke:1.5px rgba(255,230,0,.17);white-space:nowrap}
+#bg0{align-content:start;justify-items:center;gap:clamp(14px,2.6vh,28px);padding-top:clamp(36px,6.5vh,84px)}
+#bg0 .d{font-size:clamp(54px,14.5vw,240px);color:var(--ink);-webkit-text-stroke:0;text-shadow:0 0 70px rgba(255,230,0,.18)}
+#bg0 .d b{color:var(--y);text-shadow:var(--glow)}
+#bg0 .d{font-size:clamp(46px,min(12.4vw,25vh),210px);display:flex;align-items:center;gap:.06em}
+#bg0 .d svg{height:.8em;width:auto;flex:none;filter:drop-shadow(0 0 .12em rgba(255,230,0,.6))}
+</style>
+<div class="amb"></div>
+<div class="bgt" id="bg0"><div class="d">Power<svg viewBox="0 0 14 20" aria-hidden="true"><path fill="#FFE600" d="M9 0 0 11h5l-2 9 11-12H8z"/></svg><b>Up</b></div><span class="chip">от 590 ₸ за 3 часа</span></div>
+<div class="bgt" id="bg1"><div class="d">8000</div></div>
+<div class="bgt" id="bg2"><div class="d">3 в 1</div></div>
+<div class="bgt" id="bg3"><div class="d">20 Вт</div></div>
+
+<canvas id="gl"></canvas>
+
+<!-- шапка и навигация по сценам -->
+<style>
+.top{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(20px,6vw,88px)}
+.logo{font-family:Unbounded;font-weight:900;font-size:15px;letter-spacing:.02em;display:flex;gap:6px;align-items:center}
+.logo svg{width:14px;height:20px;filter:drop-shadow(0 0 8px rgba(255,230,0,.8))}
+.btn{font-family:Unbounded;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:12px 18px;border-radius:999px;border:1px solid var(--y);color:var(--y);transition:.25s;display:inline-block}
+.btn:hover,.btn.f{background:var(--y);color:#000;box-shadow:var(--glow)}
+.btn.f:hover{background:#fff;border-color:#fff}
+.dots{position:fixed;z-index:5;right:18px;top:50%;transform:translateY(-50%);display:grid;gap:12px}
+.dots button{width:8px;height:8px;border-radius:50%;border:1px solid var(--mute);background:none;padding:0;cursor:pointer;transition:.3s}
+.dots button.on{background:var(--y);border-color:var(--y);box-shadow:var(--glow);transform:scale(1.4)}
+#pins{position:fixed;inset:0;z-index:3;pointer-events:none}
+.pin{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px;border-radius:50%;border:1px solid var(--y);display:grid;place-items:center;font:700 11px Unbounded;color:#000;opacity:0}
+.pin::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--y);box-shadow:var(--glow)}
+.pin span{position:relative}
+.pin::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--y);animation:ping 1.8s infinite}
+#pinL i{position:absolute;left:50%;bottom:100%;width:1px;height:clamp(40px,11vh,110px);background:linear-gradient(transparent,var(--y))}
+@keyframes ping{to{transform:scale(2.2);opacity:0}}
+@media(max-width:720px){.dots{right:8px}.top .btn{padding:9px 12px;font-size:9px}}
+</style>
+<nav class="dots" id="dots" aria-label="Сцены"></nav>
+<div id="pins">
+  <div class="pin" id="pin1"><span>1</span></div>
+  <div class="pin" id="pin2"><span>2</span></div>
+  <div class="pin" id="pin3"><span>3</span></div>
+  <div class="pin" id="pinL"><i></i></div>
+</div>
+
+<!-- 0. первый экран: станция и экран -->
+<style>
+#s0{align-content:space-between;justify-items:center;text-align:center}
+#s0 .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+#s0 .sub{font-family:Unbounded;font-weight:400;font-size:clamp(13px,1.5vw,20px);letter-spacing:.04em}
+#s0 .sub.t{display:none;margin-top:clamp(64px,17.5vw,270px)}
+#s0 .rt{text-align:right;display:grid;gap:10px;justify-items:end}
+@media(max-width:720px){#s0 .sub.t{display:block}#s0 .rt .sub{display:none}}
+#s0 .row{width:100%;display:flex;justify-content:space-between;align-items:end;gap:16px}
+.chip{display:inline-block;background:var(--y);color:#000;font-family:Unbounded;font-weight:900;font-style:italic;font-size:clamp(13px,1.5vw,19px);padding:8px 16px;border-radius:8px;box-shadow:var(--glow)}
+.note{font-size:13px;color:var(--mute);margin-top:8px;text-align:left}
+.hint{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);display:flex;gap:10px;align-items:center}
+.hint::after{content:"";width:1px;height:34px;background:linear-gradient(var(--y),transparent);animation:drop 1.6s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}60%{transform:scaleY(1);transform-origin:top}100%{opacity:0}}
+</style>
+<section class="sec" id="s0">
+  <div>
+    <h1 style="position:absolute;opacity:0;pointer-events:none">Power Up</h1>
+  </div>
+</section>
+
+<!-- 1. повербанк вылетает: ёмкость -->
+<style>
+.side{align-content:center;justify-items:start}
+.side.r{justify-items:end}
+.box{max-width:min(440px,42vw)}
+.kick{font-family:Unbounded;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--y);margin-bottom:14px}
+h2{font-size:clamp(30px,4.6vw,68px);margin-bottom:18px}
+.lead{color:#c9c9c2;font-size:clamp(15px,1.25vw,18px)}
+.specs{margin-top:26px;border-top:1px solid var(--line)}
+.specs div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.specs dt{font-family:Unbounded;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.specs dd{font-weight:800}
+@media(max-width:720px){.side,.side.r{align-content:start;justify-items:start}.box{max-width:100%}.specs{margin-top:14px}.specs div{padding:7px 0}}
+</style>
+<section class="sec side" id="s1">
+  <div class="box">
+    <p class="kick">Ёмкость</p>
+    <h2><span class="neon">8000</span> мА·ч</h2>
+    <p class="lead">Литиевый аккумулятор на 29,6 Вт·ч в корпусе, который помещается в карман. Забирайте с собой и возвращайте в любую станцию.</p>
+    <dl class="specs">
+      <div><dt>Ёмкость</dt><dd>8000 мА·ч</dd></div>
+      <div><dt>Энергия</dt><dd>29,6 Вт·ч · 3,7 В</dd></div>
+      <div><dt>Кабели</dt><dd>3 встроенных</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 2. кабели -->
+<style>
+.cab{list-style:none;padding:0;margin-top:22px;display:grid;gap:10px}
+.cab li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(12,12,12,.72);backdrop-filter:blur(6px)}
+.cab i{width:26px;height:26px;border-radius:50%;background:var(--y);color:#000;display:grid;place-items:center;font:700 11px Unbounded;font-style:normal;box-shadow:var(--glow)}
+.cab b{display:block;font-family:Unbounded;font-size:13px;text-transform:uppercase}
+.cab small{color:var(--mute);font-size:13px}
+.cab em{font-family:Unbounded;font-weight:900;font-style:normal;color:var(--y);font-size:15px}
+</style>
+<section class="sec side r" id="s2">
+  <div class="box">
+    <p class="kick">Кабели</p>
+    <h2>Провода уже <span class="neon">внутри</span></h2>
+    <p class="lead">Три встроенных кабеля убираются в корпус. Свой шнур искать не придётся.</p>
+    <ul class="cab">
+      <li><i>1</i><div><b>USB-C</b><small>Наушники и гаджеты</small></div><em>10 Вт</em></li>
+      <li><i>2</i><div><b>USB-C</b><small>Android и iPhone</small></div><em>20 Вт</em></li>
+      <li><i>3</i><div><b>Lightning</b><small>iPhone</small></div><em>20 Вт</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3. быстрая зарядка -->
+<style>
+#s3{align-content:start;justify-items:center;text-align:center;padding-top:clamp(96px,14vh,150px)}
+#s3 h2{font-size:clamp(36px,6.4vw,96px);margin-bottom:10px}
+#s3 .lines{font-size:14px;color:#c9c9c2;display:grid;gap:2px}
+#s3 .lines b{font-family:Unbounded;font-size:clamp(13px,1.3vw,17px);color:var(--ink);text-transform:none;margin-bottom:6px}
+</style>
+<section class="sec" id="s3">
+  <div>
+    <p class="kick">Мощность</p>
+    <h2>Fast <span class="neon">Charge</span></h2>
+    <div class="lines">
+      <b>Быстрая зарядка до 20 Вт</b>
+      <span>USB-C: 5 В / 2 А · 9 В / 2,22 А · 12 В / 1,5 А</span>
+      <span>Lightning: 5 В / 2 А · 9 В / 2,22 А</span>
+      <span>Четыре светодиода показывают остаток заряда</span>
+    </div>
+  </div>
+</section>
+
+<!-- 4. как это работает -->
+<style>
+.steps{list-style:none;padding:0;margin-top:22px;display:grid;gap:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:54px 1fr;gap:6px;padding:13px 0;border-top:1px solid var(--line)}
+.steps li::before{content:"0" counter(s);font-family:Unbounded;font-weight:900;color:var(--y);text-shadow:var(--glow)}
+.steps b{font-family:Unbounded;font-size:13px;text-transform:uppercase;display:block}
+.steps span{color:var(--mute);font-size:14px}
+@media(max-width:720px){.steps{grid-template-columns:1fr 1fr;gap:0 14px;margin-top:10px}.steps li{grid-template-columns:1fr;padding:9px 0}.steps span{font-size:12px}#s4 h2{margin-bottom:6px}}
+</style>
+<section class="sec side" id="s4">
+  <div class="box">
+    <p class="kick">Как это работает</p>
+    <h2>Взял. Зарядил. <span class="neon">Вернул.</span></h2>
+    <ol class="steps">
+      <li><div><b>Сканируйте QR</b><span>Камерой телефона, без приложения</span></div></li>
+      <li><div><b>Оплатите</b><span>Цена видна до оплаты</span></div></li>
+      <li><div><b>Заберите</b><span>Кабели уже в корпусе</span></div></li>
+      <li><div><b>Верните</b><span>В свободный слот любой станции</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 5. финал -->
+<style>
+#s5{align-content:end;justify-items:center;text-align:center;padding-bottom:28px}
+#s5 h2{font-size:clamp(30px,5.4vw,80px)}
+.stats{display:flex;gap:clamp(18px,5vw,72px);justify-content:center;margin:18px 0 20px;flex-wrap:wrap}
+.stats b{display:block;font-family:Unbounded;font-weight:900;font-size:clamp(24px,3.4vw,46px);color:var(--y);text-shadow:var(--glow)}
+.stats span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.pay{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.pay span{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:#c9c9c2;background:rgba(12,12,12,.7)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);width:100%;display:flex;gap:8px 22px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+footer a:hover{color:var(--y)}
+</style>
+<section class="sec" id="s5">
+  <div style="width:100%">
+    <h2>Заряд <span class="neon">рядом</span></h2>
+    <div class="stats">
+      <div><b>2 500+</b><span>заведений</span></div>
+      <div><b>25</b><span>городов</span></div>
+      <div><b>0</b><span>приложений</span></div>
+    </div>
+    <div class="pay"><span>Kaspi QR</span><span>Halyk QR</span><span>Apple Pay</span><span>Google Pay</span><span>Telegram-бот</span></div>
+    <div class="cta">
+      <a class="btn f" href="https://power-up.kz/">Найти станцию</a>
+      <a class="btn" href="https://power-up.kz/">Поставить станцию у себя</a>
+    </div>
+    <footer>
+      <a href="https://t.me/powerupservice_bot">Telegram: @powerupservice_bot</a>
+      <a href="https://www.instagram.com/powerup.kz.official/">Instagram: powerup.kz.official</a>
+      <span>info@power-up.kz</span>
+      <span>power-up.kz</span>
+    </footer>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const Y='#FFE600', AMB='#ffb21a';
+const secs=[...document.querySelectorAll('.sec')], N=secs.length;
+const bgs=[0,1,2,3].map(i=>document.getElementById('bg'+i));
+const dots=document.getElementById('dots');
+secs.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Сцена '+(i+1));b.onclick=()=>s.scrollIntoView({behavior:'smooth'});dots.appendChild(b)});
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), ease=t=>t*t*(3-2*t), mix=(a,b,t)=>a+(b-a)*t;
+
+function domUpdate(p){
+  secs.forEach((s,i)=>s.style.setProperty('--w',clamp(1-Math.abs(p-i)*2.1).toFixed(3)));
+  bgs.forEach((b,i)=>{const w=clamp(1-Math.abs(p-i)*1.8);b.style.opacity=(i?w*.9:w).toFixed(3);b.style.transform='translateY('+((i-p)*18).toFixed(2)+'vh) scale('+(1+Math.abs(p-i)*.12).toFixed(3)+')'});
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',Math.round(p)===i));
+}
+const targetP=()=>clamp(scrollY/Math.max(1,secs[1].offsetTop),0,N-1);
+if(!window.THREE){domUpdate(targetP());addEventListener('scroll',()=>domUpdate(targetP()),{passive:true});return}
+
+/* ---------- сцена ---------- */
+const cv=document.getElementById('gl');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,100);cam.position.set(0,0,10);
+scene.add(new THREE.AmbientLight(0xffffff,.1));
+const key=new THREE.DirectionalLight(0xfff3df,1.5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:25});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=6;
+scene.add(key,key.target);const KOFF=new THREE.Vector3(2.6,5,5.5);
+const fill=new THREE.DirectionalLight(0xbfd0ff,.22);fill.position.set(-4,1,6);scene.add(fill);
+const rimL=new THREE.DirectionalLight(0xFFE600,1.0);rimL.position.set(-5,.6,-5);scene.add(rimL);
+const rimR=new THREE.DirectionalLight(0xFFE600,.7);rimR.position.set(3,.3,-7);scene.add(rimR);
+
+function tex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return{c,x:c.getContext('2d'),t}}
+/* студийное окружение для отражений: тёмная комната, верхний софтбокс и жёлтые неоновые полосы */
+(function(){const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(40,40,40),new THREE.MeshBasicMaterial({color:0x020202,side:THREE.BackSide})));
+  const pan=(c,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+  pan(0x8a8a8a,4,1.4,0,7,3);pan(0xFFE600,.5,8,-7,1,2);pan(0xFFE600,.4,7,7,0,-1);pan(0x3a3a3a,3,1.2,4,2,8);pan(0xFFE600,6,.25,0,-6,4);pan(0x1c1c1c,4,2,0,1,-8);
+  const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(es,.03).texture;pm.dispose()})();
+/* мягкие разводы для шероховатости: отражения перестают быть идеально ровными */
+function smudge(){const g=tex(256,256),x=g.x;x.fillStyle='#b8b8b8';x.fillRect(0,0,256,256);
+  for(let i=0;i<60;i++){const r=18+Math.random()*60,px=Math.random()*256,py=Math.random()*256,v=Math.random()>.5?255:80;
+    for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const X=px+a*256,Y_=py+b*256,gr=x.createRadialGradient(X,Y_,0,X,Y_,r);gr.addColorStop(0,'rgba('+v+','+v+','+v+',.2)');gr.addColorStop(1,'rgba('+v+','+v+','+v+',0)');x.fillStyle=gr;x.fillRect(0,0,256,256)}}
+  g.t.encoding=THREE.LinearEncoding;g.t.wrapS=g.t.wrapT=THREE.RepeatWrapping;g.t.repeat.set(.55,.55);g.t.needsUpdate=true;return g.t}
+const SM=smudge();
+const M=(o,phys)=>{o.dithering=true;return new (phys?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)(o)};
+function rshape(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function pill(w,h){const s=new THREE.Shape(),r=h/2,a=w/2-r;s.moveTo(-a,-r);s.lineTo(a,-r);s.absarc(a,0,r,-Math.PI/2,Math.PI/2,false);s.lineTo(-a,r);s.absarc(-a,0,r,Math.PI/2,Math.PI*1.5,false);return s}
+function rbox(w,h,d,r,b){const g=new THREE.ExtrudeGeometry(rshape(w-2*b,h-2*b,r),{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:8,curveSegments:20});g.center();return g}
+function pillGeo(w,h){const g=new THREE.ShapeGeometry(pill(w,h),24),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g}
+function rr(x,X,Y_,w,h,r){x.beginPath();x.moveTo(X+r,Y_);x.arcTo(X+w,Y_,X+w,Y_+h,r);x.arcTo(X+w,Y_+h,X,Y_+h,r);x.arcTo(X,Y_+h,X,Y_,r);x.arcTo(X,Y_,X+w,Y_,r);x.closePath()}
+function bolt(x,cx,cy,s){x.beginPath();[[.3,-1],[-.6,.1],[-.05,.1],[-.3,1],[.6,-.2],[.05,-.2]].forEach((p,i)=>x[i?'lineTo':'moveTo'](cx+p[0]*s,cy+p[1]*s));x.closePath();x.fill()}
+function qr(x,X,Y_,S){x.fillStyle='#e9e9e4';x.fillRect(X,Y_,S,S);const n=25,m=S/(n+2);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;x.fillStyle='#000';
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const f=(i<8&&j<8)||(i<8&&j>n-9)||(i>n-9&&j<8);if(!f&&rnd()>.52)x.fillRect(X+m*(j+1),Y_+m*(i+1),m+.5,m+.5)}
+  [[0,0],[0,n-7],[n-7,0]].forEach(([i,j])=>{x.fillStyle='#000';x.fillRect(X+m*(j+1),Y_+m*(i+1),m*7,m*7);x.fillStyle='#e9e9e4';x.fillRect(X+m*(j+2),Y_+m*(i+2),m*5,m*5);x.fillStyle='#000';x.fillRect(X+m*(j+3),Y_+m*(i+3),m*3,m*3)})}
+const F='Unbounded,Manrope,Arial,sans-serif', F2='Manrope,Arial,sans-serif';
+const add=(par,g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.castShadow=o.receiveShadow=true;par.add(o);return o};
+
+/* ---------- станция: пять модулей, глянцевые панели, хромированные рамки слотов ---------- */
+const W=2.3,H=2.3,D=1.6, STRIP=.36, ROW=(H-STRIP)/4, COLX=.56, PW=.64,PH=1.47,PD=.122;
+const SLOT={c:0,r:1};
+const rowY=i=>H/2-STRIP-ROW*(i+.5);
+const bodyM=M({color:0x0c0c0d,roughness:.56,roughnessMap:SM,metalness:.05,clearcoat:.12,clearcoatRoughness:.6,envMapIntensity:.7},1);
+const glossM=M({color:0x040405,roughness:.13,roughnessMap:SM,metalness:.1,clearcoat:1,clearcoatRoughness:.07,envMapIntensity:1},1);
+const chromeM=M({color:0x232323,metalness:1,roughness:.26,envMapIntensity:1.3});
+const metalM=M({color:0x131314,metalness:.85,roughness:.4,roughnessMap:SM,envMapIntensity:1});
+const rubberM=M({color:0x050505,roughness:.95});
+const holeM=new THREE.MeshBasicMaterial({color:0x010101}), grooveM=M({color:0x020202,roughness:.9});
+const station=new THREE.Group();scene.add(station);
+add(station,rbox(W,H,D,.1,.035),bodyM);
+const led=tex(512,116);(function(){const x=led.x;x.fillStyle='#020202';x.fillRect(0,0,512,116);x.save();x.shadowColor='#ff9a00';x.shadowBlur=34;x.fillStyle='#ffab1a';rr(x,176,46,160,24,12);x.fill();x.shadowBlur=14;x.fill();x.restore();x.fillStyle='#ffe2a0';rr(x,186,52,140,12,6);x.fill();led.t.needsUpdate=true})();
+const ledM=new THREE.MeshBasicMaterial({map:led.t,toneMapped:false}), ledMA=new THREE.MeshBasicMaterial({map:led.t,toneMapped:false,transparent:true});
+const ringG=(function(){const s=pill(.89,.225);s.holes.push(pill(.845,.18));return new THREE.ExtrudeGeometry(s,{depth:.004,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:3,curveSegments:18})})();
+const slotG=pillGeo(.85,.185);
+for(let r=0;r<4;r++){const y=rowY(r);add(station,new THREE.BoxGeometry(W-.09,.007,.004),grooveM,0,y+ROW/2,D/2);
+  for(let c=0;c<2;c++){const cx=(c?1:-1)*COLX,act=c===SLOT.c&&r===SLOT.r;add(station,ringG,glossM,cx,y,D/2+.002);
+    const h=new THREE.Mesh(slotG,act?holeM:ledM);h.position.set(cx,y,D/2+.0015);station.add(h);
+    if(act){const l=new THREE.Mesh(slotG,ledMA);l.position.set(cx,y,D/2+.0025);station.add(l)}}}
+const lb=tex(1024,136);
+function drawFront(){const x=lb.x;x.clearRect(0,0,1024,136);x.textBaseline='middle';x.textAlign='left';x.fillStyle=Y;x.font='900 46px '+F;x.fillText('POWER-UP.KZ',40,70,400);
+  qr(x,478,12,112);x.strokeStyle=Y;x.lineWidth=5;[650,740,830].forEach((X,i)=>{rr(x,X,36,66,66,12);x.stroke();x.fillStyle=Y;if(i===0){x.fillRect(X+18,54,30,30);x.clearRect(X+25,61,16,16)}else if(i===1){rr(x,X+20,50,26,40,5);x.fill()}else bolt(x,X+33,69,22)});lb.t.needsUpdate=true}
+const printM=t=>M({map:t,transparent:true,roughness:.6,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.22,depthWrite:false,envMapIntensity:.25});
+const label=new THREE.Mesh(new THREE.PlaneGeometry(W-.14,(W-.14)*136/1024),printM(lb.t));label.position.set(0,H/2-STRIP/2,D/2+.003);station.add(label);
+add(station,new THREE.BoxGeometry(.6,.3,.3),bodyM,0,H/2+.1,-.3);
+const hinge=add(station,new THREE.CylinderGeometry(.05,.05,1.3,24),chromeM,0,H/2+.2,-.22);hinge.rotation.z=Math.PI/2;
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>add(station,new THREE.CylinderGeometry(.1,.1,.05,20),rubberM,a*(W/2-.22),-H/2-.02,b*(D/2-.22)));
+const tablet=new THREE.Group();tablet.position.set(0,H/2+.74,-.12);tablet.rotation.x=-.3;station.add(tablet);
+add(tablet,rbox(2.08,1.32,.1,.09,.025),metalM);
+const glassP=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.24),glossM);glassP.position.z=.0505;tablet.add(glassP);
+const sc=tex(768,460);
+function drawScreen(t){const x=sc.x,w=768,h=460;const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#0c0c0c');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.textBaseline='middle';x.textAlign='left';x.fillStyle=Y;x.font='900 50px '+F;const pw=x.measureText('POWER').width;x.fillText('POWER',44,70);bolt(x,44+pw+22,68,24);x.fillText('UP',44+pw+44,70);
+  x.fillStyle='#fff';x.font='700 19px '+F;x.fillText('ИНСТРУКЦИЯ',46,124);
+  const steps=['Сканируйте QR-код','Оплатите картой','Заберите повербанк'],a=Math.floor(t*.6)%3;
+  steps.forEach((s,i)=>{const y=186+i*62;x.fillStyle=i===a?Y:'#1b1b1b';rr(x,44,y-22,44,44,22);x.fill();x.fillStyle=i===a?'#000':'#777';x.font='900 20px '+F;x.textAlign='center';x.fillText(i+1,66,y+1);x.textAlign='left';x.fillStyle=i===a?'#fff':'#777';x.font='600 26px '+F2;x.fillText(s,106,y+1,410)});
+  x.strokeStyle=Y;x.lineWidth=5;rr(x,548,150,170,250,26);x.stroke();x.fillStyle=Y;rr(x,598,130,70,22,8);x.fill();
+  const f=(t*.35)%1;for(let i=0;i<4;i++)if(f*5>i+.6){rr(x,566,340-i*58,134,44,10);x.fill()}
+  x.fillStyle='#777';x.font='600 18px '+F2;x.fillText('от 590 ₸ за 3 часа · power-up.kz',44,414);
+  sc.t.needsUpdate=true}
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.86,1.11),M({color:0x000000,emissiveMap:sc.t,emissive:0xffffff,emissiveIntensity:1.1,roughness:.05,metalness:0,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.9},1));screen.position.z=.052;tablet.add(screen);
+const anchor=new THREE.Object3D();anchor.position.set((SLOT.c?1:-1)*COLX,rowY(SLOT.r),D/2-PH/2-.03);anchor.rotation.x=Math.PI/2;station.add(anchor);
+/* подиум: тёмная площадка, на которую падают тень и свет индикаторов */
+const fade=tex(256,256);(function(){const x=fade.x,g=x.createRadialGradient(128,128,20,128,128,128);g.addColorStop(0,'#fff');g.addColorStop(.55,'#9a9a9a');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,256,256);fade.t.encoding=THREE.LinearEncoding;fade.t.needsUpdate=true})();
+const floor=new THREE.Mesh(new THREE.CircleGeometry(3.6,72),M({color:0x0b0b0b,roughness:.5,metalness:.15,transparent:true,alphaMap:fade.t,envMapIntensity:.35,depthWrite:false}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-H/2-.046;floor.receiveShadow=true;station.add(floor);
+const ledL=new THREE.PointLight(0xffa51a,1.5,4.5,2);ledL.position.set(0,-H/2+.55,D/2+.9);station.add(ledL);
+
+/* ---------- повербанк: матовый софт-тач, печать, металлические коннекторы ---------- */
+const pb=new THREE.Group();scene.add(pb);
+const bodyP=M({color:0x0d0d0e,roughness:.74,roughnessMap:SM,metalness:0,clearcoat:.08,clearcoatRoughness:.8,envMapIntensity:.6},1);
+add(pb,rbox(PW,PH,PD,.1,.03),bodyP);
+add(pb,rbox(.02,.17,.05,.008,.004),bodyP,PW/2+.004,.28,0);
+const pf=tex(512,1248), pk=tex(512,1248);
+function drawPB(){let x=pf.x;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,512,1248);x.translate(0,104);x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle=Y;x.font='900 58px '+F;x.fillText('POWER UP',256,130,400);bolt(x,120,222,30);x.font='700 40px '+F2;x.fillText('Fast Charge',290,224);
+  qr(x,116,290,280);x.fillStyle='#e9e9e4';x.font='700 30px '+F2;x.fillText('ТЕХПОДДЕРЖКА',256,612);
+  x.strokeStyle=Y;x.lineWidth=4;rr(x,66,660,380,190,18);x.stroke();x.fillStyle=Y;x.beginPath();x.moveTo(84,650);x.lineTo(104,686);x.lineTo(64,686);x.closePath();x.fill();
+  x.fillStyle='#e9e9e4';x.font='600 23px '+F2;x.textAlign='left';['• Никому меня не отдавай!','• Нигде меня не оставляй!','• Верни меня в станцию.'].forEach((s,i)=>x.fillText(s,112,712+i*44));
+  x.textAlign='center';x.fillStyle=Y;x.font='800 38px '+F2;x.fillText('powerup.kz',256,910);pf.t.needsUpdate=true;
+  x=pk.x;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,512,1248);x.translate(0,60);x.textAlign='center';x.textBaseline='middle';x.fillStyle=Y;x.font='900 92px '+F;x.fillText('POWER',256,120,410);x.font='900 210px '+F;x.fillText('U',160,310,190);x.fillText('P',370,310,180);
+  x.fillStyle='#0d0d0e';bolt(x,262,310,74);x.fillStyle=Y;bolt(x,262,310,58);
+  x.translate(0,110);x.font='500 17px '+F2;['Lithium battery: 3.7V / 8000mAh / 29.6Wh','Output iOS: 5V/2A, 9V/2.22A','Output Type-C: 5V/2A, 9V/2.22A, 12V/1.5A'].forEach((s,i)=>x.fillText(s,256,470+i*26));
+  x.font='900 28px '+F;['10W','20W','20W'].forEach((s,i)=>x.fillText(s,121+i*135,640,120));x.font='600 16px '+F2;['Device','Android · iPhone','iPhone'].forEach((s,i)=>x.fillText(s,121+i*135,606));
+  pk.t.needsUpdate=true}
+const pfm=new THREE.Mesh(new THREE.PlaneGeometry(PW-.07,PH-.07),printM(pf.t));pfm.position.z=PD/2+.002;pb.add(pfm);
+const pkm=new THREE.Mesh(new THREE.PlaneGeometry(PW-.07,PH-.07),printM(pk.t));pkm.position.z=-PD/2-.002;pkm.rotation.y=Math.PI;pb.add(pkm);
+const cavM=M({color:0x030303,roughness:.9}), cabM=M({color:0x151516,roughness:.8,envMapIntensity:.3}), conM=M({color:0xd8d8d8,roughness:.2,metalness:1,envMapIntensity:1.3}), whtM=M({color:0xf0f0f0,roughness:.35,envMapIntensity:.5});
+const cav=new THREE.Mesh(new THREE.ShapeGeometry(rshape(.46,.44,.04),8),cavM);cav.rotation.y=Math.PI;cav.position.set(0,-PH/2+.27,-PD/2-.0015);cav.receiveShadow=true;pb.add(cav);
+const cabA=[];
+[.15,0,-.15].forEach((cx,i)=>{add(pb,rbox(.105,.36,.034,.02,.008),cabM,cx,-PH/2+.2,-PD/2-.012);
+  add(pb,rbox(.07,.085,.026,.012,.005),i===2?whtM:conM,cx,-PH/2+.415,-PD/2-.012);
+  const a=new THREE.Object3D();a.position.set(cx,-PH/2+.415,-PD/2-.03);pb.add(a);cabA.push(a)});
+const ledA=new THREE.Object3D();ledA.position.set(0,PH/2+.01,0);pb.add(ledA);
+for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.CircleGeometry(.015,20),new THREE.MeshBasicMaterial({color:i?0xffffff:0x2a2a2a,toneMapped:false}));l.rotation.x=-Math.PI/2;l.position.set(-.075+i*.05,PH/2+.001,0);pb.add(l)}
+
+function redraw(){drawFront();drawPB();drawScreen(0)}
+redraw();
+if(document.fonts){Promise.all([document.fonts.load('900 40px Unbounded','РU'),document.fonts.load('700 40px Unbounded','РU'),document.fonts.load('600 20px Manrope','Яя')]).then(redraw).catch(()=>{});document.fonts.ready.then(redraw)}
+
+/* ---------- ключевые позы по сценам ---------- */
+const OFF={p:[-1.2,-5.6,-2],r:[.1,-1.1,0],s:.8}, OFF2={p:[1.6,-5.6,-2],r:[.1,-.2,0],s:.8};
+const K=[
+ {st:{p:[0,-1.3,0],r:[.1,-.42,0],s:.74,m:{p:[0,-1.2,0],s:.6}}, pb:{p:[.4,.1,2.5],r:[.2,-.3,.1],s:1.3}, d:1},
+ {st:OFF, pb:{p:[1.75,-.05,2],r:[.12,-.55,.1],s:1.6,m:{p:[0,-1.1,2],s:1.1}}, d:0},
+ {st:OFF, pb:{p:[-1.75,0,2],r:[.05,Math.PI+.5,-.06],s:1.65,m:{p:[0,-1.75,2],s:.9}}, d:0},
+ {st:OFF2, pb:{p:[0,-1.2,2.5],r:[1.2,0,0],s:2,m:{p:[0,-1,2.5],s:1.45}}, d:0},
+ {st:{p:[1.95,-.6,0],r:[.1,-.62,0],s:.78,m:{p:[0,-1.75,0],s:.44}}, pb:{p:[.6,.5,3],r:[.7,-.5,.1],s:1.2}, d:1},
+ {st:{p:[0,1.0,-1],r:[.14,.4,0],s:.6,m:{p:[0,1.25,-1],s:.46}}, pb:{p:[0,1,2],r:[.3,.2,0],s:1}, d:1}
+];
+const V=()=>new THREE.Vector3(), Q=()=>new THREE.Quaternion(), E=new THREE.Euler();
+let mob=0;
+function pose(k,o){const m=k.m&&mob?k.m:null,P=k.p,MP=m&&m.p||P;o.p.set(mix(P[0],MP[0],mob),mix(P[1],MP[1],mob),mix(P[2],MP[2],mob));o.q.setFromEuler(E.set(k.r[0],k.r[1],k.r[2]));o.s=mix(k.s,m&&m.s||k.s,mob);return o}
+const A={p:V(),q:Q(),s:1},B={p:V(),q:Q(),s:1},dp=V(),dq=Q(),tv=V(),qx=Q();
+let p=targetP(), tp=p, mx=0,my=0,tmx=0,tmy=0, W_=1,H_=1;
+addEventListener('scroll',()=>tp=targetP(),{passive:true});
+addEventListener('pointermove',e=>{tmx=e.clientX/innerWidth*2-1;tmy=e.clientY/innerHeight*2-1},{passive:true});
+function size(){W_=innerWidth;H_=innerHeight;R.setSize(W_,H_,false);cam.aspect=W_/H_;cam.updateProjectionMatrix();mob=1-clamp((cam.aspect-.75)/.6)}
+addEventListener('resize',size);size();
+const pins=[1,2,3].map(i=>document.getElementById('pin'+i)), pinL=document.getElementById('pinL');
+function place(el,a,w){a.getWorldPosition(tv).project(cam);el.style.opacity=w.toFixed(2);el.style.transform='translate('+((tv.x*.5+.5)*W_).toFixed(1)+'px,'+((-tv.y*.5+.5)*H_).toFixed(1)+'px)'}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let fr=0;
+function frame(ms){const t=ms/1000;requestAnimationFrame(frame);
+  tp=targetP();p=still?tp:p+(tp-p)*.085;if(Math.abs(tp-p)<.0004)p=tp;mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
+  const i=Math.min(N-2,Math.floor(p)),f=clamp(p-i),a=K[i],b=K[i+1],dd=b.d-a.d;
+  const ts=dd<0?ease(clamp((f-.3)/.7)):dd>0?ease(clamp(f/.62)):ease(f);
+  pose(a.st,A);pose(b.st,B);station.position.lerpVectors(A.p,B.p,ts);station.quaternion.copy(A.q).slerp(B.q,ts);const ss=mix(A.s,B.s,ts);station.scale.setScalar(ss);
+  station.position.y+=Math.sin(t*.9)*.03;station.rotateY(mx*.12);station.rotateX(my*.05);
+  station.updateMatrixWorld(true);
+  const u=1-mix(a.d,b.d,f), slide=ease(clamp(u/.35))*1.5, bw=ease(clamp((u-.3)/.7));
+  anchor.getWorldPosition(dp);anchor.getWorldQuaternion(dq);station.getWorldQuaternion(qx);dp.add(tv.set(0,0,slide*ss).applyQuaternion(qx));
+  const te=ease(f);pose(a.pb,A);pose(b.pb,B);A.p.lerp(B.p,te);A.q.slerp(B.q,te);const fs=mix(A.s,B.s,te);
+  A.p.y+=Math.sin(t*1.2)*.05*bw;A.q.multiply(qx.setFromEuler(E.set(my*.12*bw,mx*.22*bw+Math.sin(t*.7)*.05*bw,0)));
+  pb.position.lerpVectors(dp,A.p,bw);pb.quaternion.copy(dq).slerp(A.q,bw);pb.scale.setScalar(mix(ss,fs,bw));
+  ledMA.opacity=clamp(1-u*5);key.target.position.copy(station.position);key.position.copy(station.position).add(KOFF);
+  if(fr++%5===0)drawScreen(t);
+  pb.updateMatrixWorld(true);
+  const w2=clamp(1-Math.abs(p-2)*3.2), w3=clamp(1-Math.abs(p-3)*3.2);
+  pins.forEach((el,j)=>place(el,cabA[j],w2));place(pinL,ledA,w3);
+  domUpdate(p);R.render(scene,cam)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
